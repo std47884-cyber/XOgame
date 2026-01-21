@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>เกม XO</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .game {
+            text-align: center;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .status {
+            margin: 15px 0;
+            font-size: 18px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 10px;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: #eaeaea;
+            font-size: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .cell:hover {
+            background: #d6d6d6;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            background: #007bff;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game">
+    <h1>เกม XO</h1>
+    <div class="status" id="status">ตาผู้เล่น: X</div>
+
+    <div class="board" id="board">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+    </div>
+
+    <button onclick="resetGame()">เริ่มเกมใหม่</button>
+</div>
+
+<script>
+    const cells = document.querySelectorAll('.cell');
+    const statusText = document.getElementById('status');
+
+    let currentPlayer = 'X';
+    let gameActive = true;
+
+    const winPatterns = [
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+        [0,4,8],
+        [2,4,6]
+    ];
+
+    cells.forEach((cell, index) => {
+        cell.addEventListener('click', () => {
+            if (cell.textContent !== '' || !gameActive) return;
+
+            cell.textContent = currentPlayer;
+            checkResult();
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            if (gameActive) {
+                statusText.textContent = `ตาผู้เล่น: ${currentPlayer}`;
+            }
+        });
+    });
+
+    function checkResult() {
+        for (let pattern of winPatterns) {
+            const [a, b, c] = pattern;
+            if (
+                cells[a].textContent &&
+                cells[a].textContent === cells[b].textContent &&
+                cells[a].textContent === cells[c].textContent
+            ) {
+                statusText.textContent = `ผู้เล่น ${cells[a].textContent} ชนะ! 🎉`;
+                gameActive = false;
+                return;
+            }
+        }
+
+        const isDraw = [...cells].every(cell => cell.textContent !== '');
+        if (isDraw) {
+            statusText.textContent = 'เสมอ!';
+            gameActive = false;
+        }
+    }
+
+    function resetGame() {
+        cells.forEach(cell => cell.textContent = '');
+        currentPlayer = 'X';
+        gameActive = true;
+        statusText.textContent = 'ตาผู้เล่น: X';
+    }
+</script>
+
+</body>
+</html>
